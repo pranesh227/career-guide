@@ -16,13 +16,20 @@ const AnalyzeResumeAndSuggestCompaniesInputSchema = z.object({
     .describe(
       "The resume file, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
+  location: z.string().describe('The desired job location for the user.'),
 });
 export type AnalyzeResumeAndSuggestCompaniesInput = z.infer<typeof AnalyzeResumeAndSuggestCompaniesInputSchema>;
 
+const CompanySuggestionSchema = z.object({
+    companyName: z.string().describe('The name of the suggested company.'),
+    hiringStatus: z.string().describe('An assessment of whether the company is likely hiring for relevant roles (e.g., "Actively Hiring", "May be Hiring").'),
+    justification: z.string().describe('A brief explanation of why this company is a good fit for the candidate.')
+});
+
 const AnalyzeResumeAndSuggestCompaniesOutputSchema = z.object({
   companySuggestions: z
-    .array(z.string())
-    .describe('An array of company names that are suggested based on the resume.'),
+    .array(CompanySuggestionSchema)
+    .describe('An array of company suggestions based on the resume and location.'),
 });
 export type AnalyzeResumeAndSuggestCompaniesOutput = z.infer<typeof AnalyzeResumeAndSuggestCompaniesOutputSchema>;
 
@@ -39,8 +46,9 @@ const prompt = ai.definePrompt({
   prompt: `You are a career advisor who specializes in analyzing resumes and suggesting relevant companies that are hiring.
 
   Analyze the resume provided and extract key skills, experiences, and industries.
-  Based on this information, suggest 5 companies that would be a good fit for the candidate.
-  Provide only the company names in a list format.
+  Based on this information, and the desired location of '{{{location}}}', suggest 3-5 companies that would be a good fit for the candidate.
+  
+  For each company, provide an assessment of their likely hiring status for relevant roles and a brief justification for why they are a good match.
 
   Resume: {{media url=resumeDataUri}}
   `,
