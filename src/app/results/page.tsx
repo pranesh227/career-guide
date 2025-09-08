@@ -6,7 +6,7 @@ import { Header } from '@/components/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Building, Link as LinkIcon, Briefcase, ListChecks, ExternalLink, AlertTriangle } from 'lucide-react';
+import { Building, Link as LinkIcon, Briefcase, ListChecks, ExternalLink, AlertTriangle, Lightbulb } from 'lucide-react';
 import type { AnalyzeResumeAndSuggestCompaniesOutput } from '@/ai/flows/analyze-resume-suggest-companies';
 import { Separator } from '@/components/ui/separator';
 
@@ -80,15 +80,19 @@ function ResultsDisplay() {
             <Separator />
             <div>
                 <h3 className="font-semibold flex items-center gap-2 mb-3"><ListChecks className="h-4 w-4 text-accent" /> Typical Interview Process</h3>
-                <div className="space-y-3">
+                <div className="space-y-4">
                 {company.interviewRounds.map((round, i) => (
-                    <div key={i} className="flex items-start gap-3">
-                        <div className="flex-shrink-0 h-5 w-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold mt-1">
+                    <div key={i} className="flex items-start gap-4">
+                        <div className="flex-shrink-0 h-6 w-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold mt-1">
                             {i+1}
                         </div>
-                        <div>
+                        <div className='w-full'>
                             <p className="font-semibold">{round.name}</p>
-                            <p className="text-sm text-muted-foreground">{round.description}</p>
+                            <p className="text-sm text-muted-foreground mb-2">{round.description}</p>
+                            <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 flex items-start gap-2">
+                                <Lightbulb className="h-4 w-4 text-primary/80 mt-0.5 flex-shrink-0" />
+                                <p className="text-sm text-primary/90"><span className='font-semibold'>Tip: </span>{round.tips}</p>
+                            </div>
                         </div>
                     </div>
                 ))}

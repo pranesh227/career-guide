@@ -23,11 +23,12 @@ export type AnalyzeResumeAndSuggestCompaniesInput = z.infer<typeof AnalyzeResume
 const InterviewRoundSchema = z.object({
   name: z.string().describe('The name of the interview round (e.g., "Phone Screen", "Technical Interview").'),
   description: z.string().describe('A brief description of what to expect in this round.'),
+  tips: z.string().describe('Actionable tips to succeed in this interview round.')
 });
 
 const CompanySuggestionSchema = z.object({
     companyName: z.string().describe('The name of the suggested company.'),
-    hiringStatus: z.string().describe('An assessment of whether the company is likely hiring for relevant roles (e.g., "Actively Hiring", "May be Hiring").'),
+    hiringStatus: z.string().describe('An assessment of when the company is likely hiring for relevant roles (e.g., "Actively Hiring", "Hiring likely in Q3", "May be hiring in the next 2-3 months").'),
     justification: z.string().describe('A brief explanation of why this company is a good fit for the candidate.'),
     applicationLink: z.string().url().describe('A URL to a relevant job application page or the company\'s career page.'),
     interviewRounds: z.array(InterviewRoundSchema).describe('A list of typical interview rounds for a relevant role at the company.')
@@ -56,10 +57,10 @@ const prompt = ai.definePrompt({
   Based on this information, and the desired location of '{{{location}}}', suggest 3-5 companies that would be a good fit for the candidate.
   
   For each company, provide the following:
-  1.  An assessment of their likely hiring status for relevant roles.
+  1.  An assessment of their likely hiring timeline (e.g., specific month, quarter, or general timeframe).
   2.  A brief justification for why they are a good match.
   3.  A direct URL to a relevant job listing or the company's main careers page.
-  4.  A list of 2-3 typical interview rounds for a relevant position, including the round name and a short description of what it entails.
+  4.  A list of 2-3 typical interview rounds for a relevant position. For each round, include the round name, a short description, and a key tip for success.
 
   Resume: {{media url=resumeDataUri}}
   `,
