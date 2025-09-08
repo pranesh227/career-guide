@@ -1,22 +1,21 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { getCompanySuggestionsAction } from '@/app/actions';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Upload, Loader2, Building, FileText, Check, X, MapPin } from 'lucide-react';
+import { Upload, Loader2, FileText, Check, X, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { Badge } from './ui/badge';
-import type { AnalyzeResumeAndSuggestCompaniesOutput } from '@/ai/flows/analyze-resume-suggest-companies';
 
 export function ResumeAnalyzer() {
   const [file, setFile] = useState<File | null>(null);
   const [location, setLocation] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [suggestions, setSuggestions] = useState<AnalyzeResumeAndSuggestCompaniesOutput['companySuggestions']>([]);
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -30,7 +29,6 @@ export function ResumeAnalyzer() {
         return;
       }
       setFile(selectedFile);
-      setSuggestions([]); // Clear previous suggestions on new file selection
     }
   };
 
@@ -61,13 +59,13 @@ export function ResumeAnalyzer() {
     }
 
     setIsLoading(true);
-    setSuggestions([]);
 
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = async () => {
       const base64String = reader.result as string;
       const result = await getCompanySuggestionsAction(base64String, location);
+      setIsLoading(false);
 
       if (result.error) {
         toast({
@@ -75,11 +73,10 @@ export function ResumeAnalyzer() {
           description: result.error,
           variant: 'destructive',
         });
-        setSuggestions([]);
       } else if (result.suggestions) {
-        setSuggestions(result.suggestions);
+        const resultsQuery = encodeURIComponent(JSON.stringify(result.suggestions));
+        router.push(`/results?data=${resultsQuery}`);
       }
-      setIsLoading(false);
     };
     reader.onerror = () => {
       toast({
@@ -145,32 +142,6 @@ export function ResumeAnalyzer() {
           )}
           {isLoading ? 'Analyzing...' : 'Find Company Matches'}
         </Button>
-
-        {suggestions.length > 0 && (
-          <div className="pt-6 animate-in fade-in-0 duration-500 space-y-6">
-            <h3 className="text-xl font-bold text-center mb-4 flex items-center justify-center gap-2">
-              <Building className="h-6 w-6 text-primary"/>
-              Top Company Matches
-            </h3>
-            <div className="space-y-4">
-              {suggestions.map((company, index) => (
-                <Card key={index} className="bg-secondary/50">
-                  <CardHeader>
-                    <CardTitle className='flex justify-between items-start'>
-                      <span className='text-lg'>{company.companyName}</span>
-                       <Badge className="text-xs" variant={company.hiringStatus.toLowerCase().includes('actively') ? 'default' : 'secondary'}>
-                        {company.hiringStatus}
-                       </Badge>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground">{company.justification}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        )}
       </CardContent>
     </Card>
   );

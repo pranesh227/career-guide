@@ -24,6 +24,28 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: '/results',
+        destination: '/',
+        permanent: false,
+        has: [
+            {
+                type: 'query',
+                key: 'data',
+                value: '(?<data>.*)',
+            },
+        ],
+        missing: [
+             {
+                type: 'query',
+                key: 'data'
+            }
+        ]
+      },
+    ]
+  },
 };
 
 export default nextConfig;

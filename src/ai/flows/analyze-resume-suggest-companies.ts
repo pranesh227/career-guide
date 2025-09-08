@@ -20,10 +20,17 @@ const AnalyzeResumeAndSuggestCompaniesInputSchema = z.object({
 });
 export type AnalyzeResumeAndSuggestCompaniesInput = z.infer<typeof AnalyzeResumeAndSuggestCompaniesInputSchema>;
 
+const InterviewRoundSchema = z.object({
+  name: z.string().describe('The name of the interview round (e.g., "Phone Screen", "Technical Interview").'),
+  description: z.string().describe('A brief description of what to expect in this round.'),
+});
+
 const CompanySuggestionSchema = z.object({
     companyName: z.string().describe('The name of the suggested company.'),
     hiringStatus: z.string().describe('An assessment of whether the company is likely hiring for relevant roles (e.g., "Actively Hiring", "May be Hiring").'),
-    justification: z.string().describe('A brief explanation of why this company is a good fit for the candidate.')
+    justification: z.string().describe('A brief explanation of why this company is a good fit for the candidate.'),
+    applicationLink: z.string().url().describe('A URL to a relevant job application page or the company\'s career page.'),
+    interviewRounds: z.array(InterviewRoundSchema).describe('A list of typical interview rounds for a relevant role at the company.')
 });
 
 const AnalyzeResumeAndSuggestCompaniesOutputSchema = z.object({
@@ -48,7 +55,11 @@ const prompt = ai.definePrompt({
   Analyze the resume provided and extract key skills, experiences, and industries.
   Based on this information, and the desired location of '{{{location}}}', suggest 3-5 companies that would be a good fit for the candidate.
   
-  For each company, provide an assessment of their likely hiring status for relevant roles and a brief justification for why they are a good match.
+  For each company, provide the following:
+  1.  An assessment of their likely hiring status for relevant roles.
+  2.  A brief justification for why they are a good match.
+  3.  A direct URL to a relevant job listing or the company's main careers page.
+  4.  A list of 2-3 typical interview rounds for a relevant position, including the round name and a short description of what it entails.
 
   Resume: {{media url=resumeDataUri}}
   `,
